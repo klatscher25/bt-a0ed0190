@@ -1,72 +1,29 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f766e">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bewerbungen">
-<title>Bewerbungs-Tracker</title>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Abgeschaltet</title>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#111833;
-font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Noto Sans",Arial,sans-serif;
-background:radial-gradient(900px 500px at 110% -10%,rgba(45,212,191,.35),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(56,189,248,.3),transparent 60%),linear-gradient(135deg,#0a2e2c,#0f766e 55%,#14b8a6)}
-.card{width:min(100%,380px);background:rgba(255,255,255,.97);border-radius:26px;padding:30px 24px 24px;box-shadow:0 20px 60px rgba(17,24,51,.35);text-align:center}
-.lock{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);box-shadow:0 10px 24px rgba(15,118,110,.4)}
-.lock svg{width:30px;height:30px}
-h1{font-size:1.35rem;margin:0 0 4px;letter-spacing:-.3px}
-p{margin:0 0 20px;color:#6b7394;font-size:.95rem}
-.field{position:relative}
-input[type=password],input[type=text]{width:100%;height:54px;padding:0 52px 0 16px;font-size:1.05rem;border:2px solid #e6e8f2;border-radius:16px;background:#f6f7fc;outline:none;transition:border-color .15s,background .15s;color:#111833}
-input:focus{border-color:#0f766e;background:#fff}
-.eye{position:absolute;right:6px;top:6px;width:42px;height:42px;border:0;background:transparent;border-radius:12px;color:#6b7394;cursor:pointer;display:grid;place-items:center}
-.eye svg{width:22px;height:22px}
-.rem{display:flex;align-items:center;gap:10px;margin:16px 2px 0;font-size:.95rem;color:#3d4566;cursor:pointer;text-align:left;user-select:none}
-.rem input{width:22px;height:22px;accent-color:#0f766e;margin:0}
-button.go{margin-top:20px;width:100%;height:54px;font-size:1.05rem;font-weight:700;border:0;border-radius:16px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0f766e,#0d9488);box-shadow:0 10px 24px rgba(15,118,110,.35)}
-button.go:disabled{opacity:.7}
-#err{color:#be123c;font-size:.9rem;min-height:1.4em;margin-top:12px;font-weight:600}
-.shake{animation:sh .35s}
-@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.small{margin-top:6px;font-size:.8rem;color:#8d95b5}
-</style></head>
-<body><form class="card" id="f" autocomplete="on">
-<div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-<h1>Dein Bewerbungs-Tracker</h1>
-<p>Bitte Passwort eingeben, dann geht&#39;s los.</p>
-<input type="text" name="username" value="tracker" autocomplete="username" hidden>
-<div class="field"><input id="pw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" autofocus>
-<button class="eye" id="eye" type="button" aria-label="Passwort anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-<label class="rem"><input id="rem" type="checkbox" checked> Auf diesem Gerät merken</label>
-<button class="go" id="go">Öffnen</button>
-<div id="err" role="alert"></div>
-<div class="small">Privat · verschlüsselt · nicht in Suchmaschinen</div>
-</form>
-<script>const P={"n": 250000, "f": "page-370b572d24c1.enc"};
-/* Die verschlüsselte Seite liegt in einer eigenen Datei (page-….enc) und wird sofort im Hintergrund geladen – das Passwortfeld steht schon bereit. */
-let pgErr=null;const PG=fetch(P.f).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()});PG.catch(e=>{pgErr=e});
-const $=id=>document.getElementById(id),te=new TextEncoder();
-/* v2: Hauptschlüssel aus dem Passwort (PBKDF2), Seitenschlüssel per HKDF – gemerkt wird nur der nicht exportierbare Schlüssel, nie das Passwort */
-async function master(pw){const b=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
-const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('trk-master-v2'),iterations:P.n,hash:'SHA-256'},b,256);
-return crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);}
-async function open_(mk){const u=new Uint8Array(await PG);const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:u.subarray(0,16),info:te.encode('page')},mk,{name:'AES-GCM',length:256},false,['decrypt']);
-const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(16,28)},k,u.subarray(28));
-if(typeof DecompressionStream==='undefined')throw new Error('nozip');
-return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate'))).text();}
-const KS={db(){return new Promise((res,rej)=>{const r=indexedDB.open('trk',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
-op(mode,f){return this.db().then(db=>new Promise((res,rej)=>{const t=db.transaction('k',mode);const q=f(t.objectStore('k'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}))},
-get(){return this.op('readonly',s=>s.get('mk')).catch(()=>null)},put(k){return this.op('readwrite',s=>s.put(k,'mk')).catch(()=>{})},del(){return this.op('readwrite',s=>s.delete('mk')).catch(()=>{})}};
-function show(h,mk,pw){window.__trkMK=mk;if(pw)window.__trkPW=pw;document.open();document.write(h);document.close();}
-async function go(pw,remember){$('go').disabled=true;$('go').textContent='Wird geöffnet …';
-try{const mk=await master(pw);const h=await open_(mk);if(remember)await KS.put(mk);else await KS.del();show(h,mk,pw);}
-catch(e){$('go').disabled=false;$('go').textContent='Öffnen';if(pgErr||(e&&e.message==='nozip')){$('err').textContent=e&&e.message==='nozip'?'Dieser Browser ist zu alt (iOS ab 16.4 nötig).':'Die Seite konnte nicht geladen werden – bitte Verbindung prüfen.';return}$('err').textContent='Das Passwort stimmt leider nicht.';const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('pw').select();}}
-$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('pw').value;if(!v){$('err').textContent='Bitte Passwort eingeben.';return}go(v,$('rem').checked)});
-$('eye').addEventListener('click',()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';p.focus()});
-/* Passwort in der Adresse (#k=…) wird nicht mehr akzeptiert und sofort entfernt */
-if(/(^|[#&])k=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-(async()=>{let old=null;try{old=localStorage.getItem('trk_pw');localStorage.removeItem('trk_pw')}catch(e){}
-if(old)return go(old,true); /* alte Geräte: Klartext-Passwort einmalig in Schlüssel umwandeln und löschen */
-const mk=await KS.get();if(!mk)return;
-try{show(await open_(mk),mk,null)}catch(e){await KS.del()}})();
-</script></body></html>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif;background:Canvas;color:CanvasText}
+main{max-width:22rem;padding:2rem;text-align:center}
+h1{font-size:1.5rem;margin:0 0 .5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Diese App ist abgeschaltet</h1>
+<p>Es geht in der neuen App weiter. Dieses Symbol kannst du vom Startbildschirm löschen.</p>
+</main>
+<script>
+/* Alten Zwischenspeicher und Service Worker auf diesem Gerät entfernen. */
+(async () => {
+  try { for (const k of await caches.keys()) if (k.startsWith('trk-')) await caches.delete(k); } catch (e) {}
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope.startsWith(new URL('./', location).href)) await r.unregister(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
